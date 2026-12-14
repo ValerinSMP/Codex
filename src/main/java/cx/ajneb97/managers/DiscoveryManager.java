@@ -1,5 +1,7 @@
 package cx.ajneb97.managers;
 
+import cx.ajneb97.api.DiscoveryUnlockedEvent;
+
 import cx.ajneb97.Codex;
 import cx.ajneb97.model.data.PlayerDataCategory;
 import cx.ajneb97.model.data.PlayerDataDiscovery;
@@ -168,6 +170,7 @@ public class DiscoveryManager {
             }
         }
 
+        player.getServer().getPluginManager().callEvent(new DiscoveryUnlockedEvent(player, categoryName, discoveryName));
         return true;
     }
 }

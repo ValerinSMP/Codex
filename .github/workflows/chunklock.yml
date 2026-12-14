@@ -1,0 +1,31 @@
+name: Build Codex for ChunkLock
+on:
+  push:
+    branches: [chunklock/26.2]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@9c091bb21b7c1c1d1991bb908d89e4e9dddfe3e0
+      - uses: actions/setup-java@ad2b38190b15e4d6bdf0c97fb4fca8412226d287
+        with:
+          distribution: temurin
+          java-version: '25'
+          cache: maven
+      - run: mvn --batch-mode package
+      - name: Verify the plugin artifact
+        run: |
+          mkdir artifact
+          cp target/Codex-*.jar artifact/
+          cd artifact
+          rm -f original-*.jar
+          unzip -Z1 Codex-*.jar | grep -Fx 'cx/ajneb97/api/DiscoveryUnlockedEvent.class'
+          sha256sum Codex-*.jar > SHA256SUMS
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a
+        with:
+          name: Codex-${{ github.sha }}
+          path: artifact/
